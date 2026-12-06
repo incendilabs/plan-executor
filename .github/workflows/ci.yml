@@ -7,11 +7,17 @@ on:
       - 'master'
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   integration:
     if: github.repository == 'incendilabs/plan-executor'
 
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write
     strategy:
       fail-fast: false
       max-parallel: 4
