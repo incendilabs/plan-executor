@@ -20,6 +20,7 @@ class TaskRoutingTest < Test::Unit::TestCase
     SearchTest
     SprinklerSearchTest
     TransactionAndBatchTest
+    TransactionReferenceRemappingTest
     UnknownSearchParameterTest
   ].freeze
 
@@ -125,7 +126,7 @@ class TaskRoutingTest < Test::Unit::TestCase
       end
     end.uniq.sort
 
-    assert_equal %w[ConsentSearchByPatientReferenceTest ElementsSearchParameterTest FhirPathPatchTest FormatTest HistoryTest ReadTest ResourceTest RobustSearchTest SearchTest SprinklerSearchTest TransactionAndBatchTest UnknownSearchParameterTest], executable_suites
+    assert_equal %w[ConsentSearchByPatientReferenceTest ElementsSearchParameterTest FhirPathPatchTest FormatTest HistoryTest ReadTest ResourceTest RobustSearchTest SearchTest SprinklerSearchTest TransactionAndBatchTest TransactionReferenceRemappingTest UnknownSearchParameterTest], executable_suites
     assert_equal executable_suites, listed_suites
   end
 
