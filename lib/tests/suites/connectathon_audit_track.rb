@@ -89,10 +89,12 @@ module Crucible
           validates resource: nil, methods: ['transaction-system', 'provenance']
         }
 
-        skip "TODO: https://github.com/FirelyTeam/spark/issues/296"
-
+        # References between entries of a transaction resolve against Bundle.entry.fullUrl
+        # (http://hl7.org/fhir/STU3/bundle.html#references), so the Patient gets a fullUrl on this server.
+        # The server assigns a new id on POST and SHALL update "Patient/foo" to it.
         @patient1 = @resources.minimal_patient
         @patient1.id = 'foo'
+        patient1_full_url = @client.full_resource_url(resource: FHIR::STU3::Patient, id: @patient1.id)
 
         @provenance1 = FHIR::STU3::Provenance.new
         @provenance1.target = [ FHIR::STU3::Reference.new ]
@@ -103,14 +105,16 @@ module Crucible
         @provenance1.reason[0].display = 'patient administration'
         @provenance1.reason[0].code = 'PATADMIN'
         @provenance1.agent = [ FHIR::STU3::Provenance::Agent.new ]
-        @provenance1.agent[0].role = FHIR::STU3::CodeableConcept.new
-        @provenance1.agent[0].role.coding = FHIR::STU3::Coding.new
-        @provenance1.agent[0].role.coding.system = 'http://hl7.org/fhir/provenance-participant-role'
-        @provenance1.agent[0].role.coding.display = 'Author'
-        @provenance1.agent[0].role.coding.code = 'author'
+        @provenance1.agent[0].role = [ FHIR::STU3::CodeableConcept.new ]
+        @provenance1.agent[0].role[0].coding = [ FHIR::STU3::Coding.new ]
+        @provenance1.agent[0].role[0].coding[0].system = 'http://hl7.org/fhir/provenance-participant-role'
+        @provenance1.agent[0].role[0].coding[0].display = 'Author'
+        @provenance1.agent[0].role[0].coding[0].code = 'author'
+        @provenance1.agent[0].whoReference = FHIR::STU3::Reference.new(display: 'Crucible test author')
 
         @client.begin_transaction
-        @client.add_transaction_request('POST',nil,@patient1)
+        patient1_entry = @client.add_transaction_request('POST',nil,@patient1)
+        patient1_entry.fullUrl = patient1_full_url
         @client.add_transaction_request('POST',nil,@provenance1)
         reply = @client.end_transaction
 
