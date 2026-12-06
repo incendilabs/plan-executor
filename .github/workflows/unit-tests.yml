@@ -25,3 +25,6 @@ jobs:
 
       - name: Run unit tests
         run: bundle exec rake test_unit
+
+      - name: Audit gems for known vulnerabilities
+        run: bundle exec bundler-audit check --update
