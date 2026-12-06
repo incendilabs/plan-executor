@@ -148,7 +148,7 @@ jobs:
       -
         name: Attach test results
         if: ${{ always() && github.event_name != 'pull_request' }}
-        uses: yuzutech/annotations-action@v0.6.0
+        uses: yuzutech/annotations-action@00b2d488bcba3bd01014dc073d276ef4a45d5c6c # v0.6.0
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
           input: annotations.json
