@@ -1,18 +1,19 @@
 GIT
   remote: https://github.com/incendilabs/fhir_client.git
-  revision: 752cd7a04abaa49b83589b42b14941f260de8dbc
+  revision: 8cad14ca7f59f9883aa1752403ba3c11708d25ea
   branch: master
   specs:
-    fhir_client (5.1.0)
+    fhir_client (6.0.0)
       activesupport (>= 3)
       addressable (>= 2.9.0)
+      faraday (>= 2.0, < 3)
+      faraday-follow_redirects (>= 0.3, < 1)
       fhir_dstu2_models (>= 1.0.10)
       fhir_models (>= 5.0.0)
       fhir_stu3_models (>= 3.0.1)
       nokogiri (>= 1.10.4)
       oauth2 (>= 2.0, < 3.0)
       rack (>= 1.5)
-      rest-client (~> 2.0)
       tilt (>= 1.1)
 
 GIT
@@ -61,7 +62,6 @@ PATH
       nokogiri (>= 1.8.2)
       nokogiri-diff
       oauth2
-      rest-client
       tzinfo-data
 
 GEM
@@ -106,20 +106,18 @@ GEM
       rexml
     date_time_precision (0.8.1)
     diff-lcs (2.1.0)
-    domain_name (0.7.20261117)
     drb (2.3.0)
     faraday (2.16.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
+    faraday-follow_redirects (0.5.0)
+      faraday (>= 1, < 3)
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
     hashdiff (1.3.0)
     hashie (5.2.0)
       logger
-    http-accept (1.7.0)
-    http-cookie (1.1.6)
-      domain_name (~> 0.5)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     io-console (0.9.5)
@@ -146,7 +144,6 @@ GEM
       uri (>= 0.11.1)
     net-protocol (0.4.0)
       timeout
-    netrc (0.11.0)
     nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
@@ -181,11 +178,6 @@ GEM
     rake (13.4.2)
     reline (0.7.0)
       io-console (~> 0.5)
-    rest-client (2.1.0)
-      http-accept (>= 1.7.0, < 2.0)
-      http-cookie (>= 1.0.2, < 2.0)
-      mime-types (>= 1.16, < 4.0)
-      netrc (~> 0.8)
     rexml (3.4.7)
     securerandom (0.4.1)
     simplecov (1.3.2)
