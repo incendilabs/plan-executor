@@ -108,6 +108,16 @@ module Crucible
         assert_exact_result_ids(reply, [@condition_id])
       end
 
+      # Per https://hl7.org/fhir/search.html#entries, the searchsets entry carries a search mode: "match"
+      # for resources found by the search itself, and "include" for resources added by _include/_revinclude.
+      def assert_search_modes(reply, match_ids, include_ids)
+        expected = match_ids.to_h { |id| [id, 'match'] }.merge(include_ids.to_h { |id| [id, 'include'] })
+        actual = reply.resource.entry
+                      .select { |entry| entry.resource && expected.key?(entry.resource.id) }
+                      .to_h { |entry| [entry.resource.id, entry.search&.mode] }
+        assert_equal expected, actual, 'The server did not mark the entries with the expected search.mode (match/include).', reply.body
+      end
+
       def assert_exact_paginated_result_ids(reply, expected_ids)
         actual_ids = []
         total = nil
@@ -445,6 +455,7 @@ module Crucible
         assert_equal [@condition_id, @patient_id].sort,
                      reply.resource.entry.filter_map { |entry| entry.resource&.id }.sort,
                      'The server did not return the expected primary and included resources.'
+        assert_search_modes(reply, [@condition_id], [@patient_id])
       end
 
       test "SE07#{action[0]}", 'Search patient and _revinclude' do
@@ -455,8 +466,6 @@ module Crucible
           validates resource: "Patient", methods: ["search"]
         }
 
-        skip 'TODO: https://github.com/FirelyTeam/spark/issues/307'
-        
         assert @patient_id, 'Could not create a patient in setup.'
 
         # next, we're going execute a series of searches for conditions referencing the patient
@@ -473,12 +482,11 @@ module Crucible
         reply = @client.search(get_resource(:Patient), options)
         assert_response_ok(reply)
         assert_bundle_response(reply)
-        assert reply.resource.total > 0, 'The server should have Patients that are _revinclude=Condition:patient.'
-        has_condition = false
-        reply.resource.entry.each do |entry|
-          has_condition = true if (entry.resource && entry.resource.class == get_resource(:Condition))
-        end
-        assert(has_condition,'The server did not include the Condition referencing the Patient.', reply.body)
+        assert_equal 1, reply.resource.total, 'The server did not report the expected number of primary results.'
+        assert_equal [@patient_id, @condition_id].sort,
+                     reply.resource.entry.filter_map { |entry| entry.resource&.id }.sort,
+                     'The server did not return the expected primary and reverse-included resources.'
+        assert_search_modes(reply, [@patient_id], [@condition_id])
       end
 
       test "SE21#{action[0]}", 'Search for quantity (in observation) - precision tests' do
